@@ -944,6 +944,6 @@ void PerformComputation() {
 # Patch Manager
 
 ## Overview
-This is a live offset patcher, offset require need to be a valid hex "Don't start with 0x, there's no need", for patching you can use ASM or ARM. 
-Category: 5 Debug options
-When adding a patch you need to **close** the container and then reopen it! 
+This is a live offset patcher, offset require need to be a valid hex "Don't start with 0x, there's no need", for patching you can use ASM or ARM:
+- Category: 5 Debug options
+- When adding a patch you need to **close** the container and then reopen it! 
