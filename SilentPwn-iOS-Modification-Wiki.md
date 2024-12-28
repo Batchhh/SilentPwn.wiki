@@ -866,3 +866,77 @@ IL2CPP::Helper::SetPropertyValue(player, "PlayerController", "Health", 100.0f);
 - Requires valid IL2CPP runtime
 - Performance overhead for complex reflections
 - Potential runtime exceptions if classes/methods are not found
+
+# Thread Utility Documentation
+
+## Overview
+
+The Thread utility provides a simple C++ wrapper around POSIX pthread functionality, offering two primary methods for thread creation:
+- Detached Threads
+- Joinable Threads
+
+### Function Signatures
+```cpp
+// Create a detached thread
+bool Thread::CreateDetachedThread(
+    ThreadFunction func,  // Thread execution function
+    void* arg = nullptr   // Optional argument to pass to the thread
+);
+
+// Create a joinable thread
+pthread_t Thread::CreateJoinableThread(
+    ThreadFunction func,  // Thread execution function
+    void* arg = nullptr   // Optional argument to pass to the thread
+);
+```
+
+## Usage Examples
+
+### Example 1: Detached Thread
+```cpp
+// Simple worker function
+void* WorkerFunction(void* arg) {
+    int* data = static_cast<int*>(arg);
+    // Perform background task
+    printf("Background task with data: %d\n", *data);
+    return nullptr;
+}
+
+// Creating a detached thread
+void RunBackgroundTask() {
+    int taskData = 42;
+    if (!Thread::CreateDetachedThread(WorkerFunction, &taskData)) {
+        // Handle thread creation failure
+        fprintf(stderr, "Failed to create detached thread\n");
+    }
+}
+```
+
+### Example 2: Joinable Thread
+```cpp
+// Worker function with return value
+void* ComputeResult(void* arg) {
+    int input = *static_cast<int*>(arg);
+    int* result = new int(input * 2);
+    return result;
+}
+
+// Creating and joining a thread
+void PerformComputation() {
+    int input = 21;
+    pthread_t thread = Thread::CreateJoinableThread(ComputeResult, &input);
+    
+    if (thread != 0) {
+        // Wait for thread to complete
+        void* returnValue;
+        pthread_join(thread, &returnValue);
+        
+        // Process result
+        int* computedResult = static_cast<int*>(returnValue);
+        printf("Computed result: %d\n", *computedResult);
+        
+        // Clean up
+        delete computedResult;
+    }
+}
+```
